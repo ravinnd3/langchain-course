@@ -1,7 +1,13 @@
 import os
 from langchain_core .prompts import PromptTemplate
 from langchain_openai import ChatOpenAI
+from langchain_ollama import OllamaLLM
 from dotenv import load_dotenv
+
+# from openai import OpenAI
+# from langsmith import traceable
+# from langsmith.wrappers import wrap_openai
+
 # from langchain_community.chat_models import ChatOpenAI
 
 load_dotenv()  # take environment variables from .env.
@@ -9,6 +15,9 @@ load_dotenv()  # take environment variables from .env.
 
 def main():
     print("Hello from langchain-course!")
+    # client = OpenAI(api_key=os.getenv("OPEN_API_KEY"))
+    # openai_client = wrap_openai(client)
+
     information = """Swami Vivekananda 
     (12 January 1863 4 July 1902), born Narendranath Datta[b], was an Indian Hindu monk,
       philosopher, author, religious teacher, and the chief disciple of the Indian mystic 
@@ -38,12 +47,23 @@ the Parliament"""
     input_variables=["information"],
     template=summary_template)
 
+    # This is for Open AI
     llm = ChatOpenAI(temperature=1,model="gpt-5", openai_api_key=os.getenv("OPEN_API_KEY"))
-    chain = summary_prompt_template | llm
-#llm = ChatOpenAI(temperature=0.9, openai_api_key=os
 
+    # llm = OpenAI(os.getenv("OPEN_API_KEY"))
+    # openai_client = wrap_openai(llm)
+    # This is for Ollama
+    # llm = OllamaLLM(model="gemma3:270m", temperature=1)
+    chain = summary_prompt_template | llm
+
+    # @traceable
+    # def invoke_chain(chain, input):
+    #     return chain.invoke(input)
+    
+    # response = invoke_chain(chain, {"information": information})
+    # print(response.content) 
     response = chain.invoke({"information": information})
-    print(response.content)
+    print(response)
 
 
 if __name__ == "__main__":
